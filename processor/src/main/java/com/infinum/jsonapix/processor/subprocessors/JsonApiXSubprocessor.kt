@@ -79,11 +79,19 @@ internal class JsonApiXSubprocessor : CommonSubprocessor() {
         metaHolders: Set<JsonApiXMetaHolder>,
         errorHolders: Set<JsonApiXErrorHolder>,
     ) {
+        // Backends find annotated classes in the order of the file system's directory listings, which
+        // differs between machines and between backends. Sorted by class name, the generated files are
+        // the same everywhere. The sort is stable, so a class's repeated annotations keep their order.
+        val sortedHolders = holders.sortedBy { it.className }.toSet()
+        val sortedLinksHolders = linksHolders.sortedBy { it.className }.toSet()
+        val sortedMetaHolders = metaHolders.sortedBy { it.className }.toSet()
+        val sortedErrorHolders = errorHolders.sortedBy { it.className }.toSet()
+
         // Generate per-holder specs
-        holders.forEach { holder ->
-            val metaInfo = metaHolders.toMetaInfo(holder.type)
-            val linksInfo = linksHolders.toLinksInfo(holder.type)
-            val customError = errorHolders.toCustomError(holder.type)
+        sortedHolders.forEach { holder ->
+            val metaInfo = sortedMetaHolders.toMetaInfo(holder.type)
+            val linksInfo = sortedLinksHolders.toLinksInfo(holder.type)
+            val customError = sortedErrorHolders.toCustomError(holder.type)
 
             AttributesSpecGenerator(holder).generate(outputDir)
             RelationshipsSpecGenerator(holder).generate(outputDir)
@@ -95,7 +103,8 @@ internal class JsonApiXSubprocessor : CommonSubprocessor() {
         }
 
         // Generate aggregate specs
-        JsonXExtensionsSpecGenerator(holders, linksHolders, metaHolders, errorHolders).generate(outputDir)
-        TypeAdapterFactorySpecGenerator(holders).generate(outputDir)
+        JsonXExtensionsSpecGenerator(sortedHolders, sortedLinksHolders, sortedMetaHolders, sortedErrorHolders)
+            .generate(outputDir)
+        TypeAdapterFactorySpecGenerator(sortedHolders).generate(outputDir)
     }
 }
