@@ -10,6 +10,7 @@ import com.infinum.jsonapix.`data`.models.Owner
 import com.infinum.jsonapix.`data`.models.OwnerItem
 import com.infinum.jsonapix.`data`.models.OwnerList
 import com.infinum.jsonapix.`data`.models.OwnerModel
+import com.infinum.jsonapix.`data`.models.Pet
 import com.infinum.jsonapix.`data`.models.Relationships_Owner
 import com.infinum.jsonapix.`data`.models.ResourceObject_Owner
 import com.infinum.jsonapix.core.JsonApiModel
@@ -24,7 +25,9 @@ import com.infinum.jsonapix.core.resources.Meta
 import com.infinum.jsonapix.core.resources.ResourceObject
 import com.infinum.jsonapix.core.shared.flatMapSafe
 import com.infinum.jsonapix.core.shared.mapSafe
+import kotlin.Int
 import kotlin.String
+import kotlin.collections.List
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlinx.serialization.PolymorphicSerializer
@@ -93,3 +96,16 @@ public fun OwnerList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Owner carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Owner.copyModel(
+  firstName: String = this.firstName,
+  lastName: String? = this.lastName,
+  age: Int = this.age,
+  favouritePet: Pet? = this.favouritePet,
+  pets: List<Pet> = this.pets,
+): Owner = Owner(firstName = firstName, lastName = lastName, age = age, favouritePet = favouritePet, pets = pets).also { it.setType(this.type()); it.setId(this.id()) }
