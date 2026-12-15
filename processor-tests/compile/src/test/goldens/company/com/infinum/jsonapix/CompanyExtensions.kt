@@ -3,12 +3,14 @@
 
 package com.infinum.jsonapix
 
+import com.infinum.jsonapix.`data`.models.Address
 import com.infinum.jsonapix.`data`.models.Company
 import com.infinum.jsonapix.`data`.models.CompanyItem
 import com.infinum.jsonapix.`data`.models.CompanyList
 import com.infinum.jsonapix.`data`.models.CompanyModel
 import com.infinum.jsonapix.`data`.models.JsonApiXList_Company
 import com.infinum.jsonapix.`data`.models.JsonApiX_Company
+import com.infinum.jsonapix.`data`.models.Person
 import com.infinum.jsonapix.`data`.models.Relationships_Company
 import com.infinum.jsonapix.`data`.models.ResourceObject_Company
 import com.infinum.jsonapix.core.JsonApiModel
@@ -23,6 +25,7 @@ import com.infinum.jsonapix.core.resources.ResourceObject
 import com.infinum.jsonapix.core.shared.flatMapSafe
 import com.infinum.jsonapix.core.shared.mapSafe
 import kotlin.String
+import kotlin.collections.List
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlinx.serialization.PolymorphicSerializer
@@ -98,3 +101,14 @@ public fun CompanyList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Company carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Company.copyModel(
+  manager: Person = this.manager,
+  address: Address = this.address,
+  personel: List<Person> = this.personel,
+): Company = Company(manager = manager, address = address, personel = personel).also { it.setType(this.type()); it.setId(this.id()) }
