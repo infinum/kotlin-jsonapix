@@ -77,3 +77,10 @@ public fun TagList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Tag carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Tag.copyModel(label: String = this.label): Tag = Tag(label = label).also { it.setType(this.type()); it.setId(this.id()) }

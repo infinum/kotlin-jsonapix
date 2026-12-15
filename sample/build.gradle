@@ -99,5 +99,9 @@ dependencies {
     implementation packages.activity.core
     implementation packages.fragment.core
     kapt packages.hilt.compiler
+    // Hilt's compiler reads Kotlin metadata with a kotlin-metadata-jvm older than this project's
+    // Kotlin. With the KAPT backend, JsonApiX's processor puts a newer one on this classpath; with
+    // KSP nothing does, so it's added here.
+    kapt packages.kotlin.metadata_jvm
     implementation packages.material
 }

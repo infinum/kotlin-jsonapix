@@ -105,6 +105,8 @@ internal class JsonXExtensionsSpecGenerator(
             relationshipsObjectClassName = relationshipsClassName,
             includedStatement = IncludedSpecBuilder.build(oneRelationships, manyRelationships),
             includedListStatement = IncludedSpecBuilder.buildForList(oneRelationships, manyRelationships),
+            modelProperties = holder.attributes.map { it.property } + oneRelationships + manyRelationships,
+            relationships = holder.oneRelationships + holder.manyRelationships,
         )
     }
 }
