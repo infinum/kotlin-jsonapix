@@ -4,6 +4,7 @@
 package com.infinum.jsonapix
 
 import com.infinum.jsonapix.`data`.models.Attributes_Person
+import com.infinum.jsonapix.`data`.models.Dog
 import com.infinum.jsonapix.`data`.models.JsonApiXList_Person
 import com.infinum.jsonapix.`data`.models.JsonApiX_Person
 import com.infinum.jsonapix.`data`.models.Person
@@ -25,7 +26,9 @@ import com.infinum.jsonapix.core.resources.Meta
 import com.infinum.jsonapix.core.resources.ResourceObject
 import com.infinum.jsonapix.core.shared.flatMapSafe
 import com.infinum.jsonapix.core.shared.mapSafe
+import kotlin.Int
 import kotlin.String
+import kotlin.collections.List
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlinx.serialization.PolymorphicSerializer
@@ -94,3 +97,16 @@ public fun PersonList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Person carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Person.copyModel(
+  age: Int = this.age,
+  name: String? = this.name,
+  surname: String = this.surname,
+  myFavoriteDog: Dog? = this.myFavoriteDog,
+  allMyDogs: List<Dog>? = this.allMyDogs,
+): Person = Person(age = age, name = name, surname = surname, myFavoriteDog = myFavoriteDog, allMyDogs = allMyDogs).also { it.setType(this.type()); it.setId(this.id()) }

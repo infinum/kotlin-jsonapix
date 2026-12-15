@@ -2,6 +2,7 @@ package com.infinum.jsonapix.processor.specs.models
 
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
+import com.squareup.kotlinpoet.PropertySpec
 
 internal data class ClassInfo(
     val type: String,
@@ -15,4 +16,5 @@ internal data class ClassInfo(
     val includedListStatement: CodeBlock?,
     val metaInfo: MetaInfo?,
     val linksInfo: LinksInfo?,
+    val modelProperties: List<PropertySpec>,
 )
