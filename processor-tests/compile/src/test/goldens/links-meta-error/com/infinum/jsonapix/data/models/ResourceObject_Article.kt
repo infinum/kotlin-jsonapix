@@ -36,7 +36,7 @@ public class ResourceObject_Article(
       },
       tags = relationships?.let { safeRelationships ->
         included?.filter {
-          safeRelationships.tags.data.contains(ResourceIdentifier(it.type, it.id))
+          safeRelationships.tags.data?.contains(ResourceIdentifier(it.type, it.id)) == true
         }?.map { it.original(included) }.takeIf { it?.isNotEmpty() == true } as kotlin.collections.List<com.infinum.jsonapix.`data`.models.Tag>
       } ?: throw com.infinum.jsonapix.core.common.JsonApiXMissingArgumentException("tags"),
       )

@@ -4,6 +4,7 @@ import com.infinum.jsonapix.core.JsonApiModel
 import com.infinum.jsonapix.core.resources.Links
 import com.infinum.jsonapix.core.resources.Meta
 import com.infinum.jsonapix.core.resources.OneRelationshipMember
+import com.infinum.jsonapix.core.resources.Relationship
 import com.infinum.jsonapix.core.resources.Relationships
 import com.infinum.jsonapix.toManyRelationshipModel
 import com.infinum.jsonapix.toOneRelationshipModel
