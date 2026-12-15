@@ -10,10 +10,12 @@ import com.infinum.jsonapix.`data`.models.ArticleModel
 import com.infinum.jsonapix.`data`.models.ArticleResourceLinks
 import com.infinum.jsonapix.`data`.models.ArticleResourceMeta
 import com.infinum.jsonapix.`data`.models.Attributes_Article
+import com.infinum.jsonapix.`data`.models.Comment
 import com.infinum.jsonapix.`data`.models.JsonApiXList_Article
 import com.infinum.jsonapix.`data`.models.JsonApiX_Article
 import com.infinum.jsonapix.`data`.models.Relationships_Article
 import com.infinum.jsonapix.`data`.models.ResourceObject_Article
+import com.infinum.jsonapix.`data`.models.Tag
 import com.infinum.jsonapix.core.JsonApiModel
 import com.infinum.jsonapix.core.JsonApiX
 import com.infinum.jsonapix.core.JsonApiXList
@@ -25,6 +27,7 @@ import com.infinum.jsonapix.core.resources.ResourceObject
 import com.infinum.jsonapix.core.shared.flatMapSafe
 import com.infinum.jsonapix.core.shared.mapSafe
 import kotlin.String
+import kotlin.collections.List
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 import kotlinx.serialization.PolymorphicSerializer
@@ -93,3 +96,14 @@ public fun ArticleList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Article carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Article.copyModel(
+  title: String = this.title,
+  pinnedComment: Comment? = this.pinnedComment,
+  tags: List<Tag> = this.tags,
+): Article = Article(title = title, pinnedComment = pinnedComment, tags = tags).also { it.setType(this.type()); it.setId(this.id()) }

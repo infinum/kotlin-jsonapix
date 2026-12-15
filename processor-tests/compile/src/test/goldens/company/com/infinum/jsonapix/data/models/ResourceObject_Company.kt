@@ -44,7 +44,7 @@ public class ResourceObject_Company(
       } ?: throw com.infinum.jsonapix.core.common.JsonApiXMissingArgumentException("address"),
       personel = relationships?.let { safeRelationships ->
         included?.filter {
-          safeRelationships.personel.data.contains(ResourceIdentifier(it.type, it.id))
+          safeRelationships.personel.data?.contains(ResourceIdentifier(it.type, it.id)) == true
         }?.map { it.original(included) }.takeIf { it?.isNotEmpty() == true } as kotlin.collections.List<com.infinum.jsonapix.`data`.models.Person>
       } ?: throw com.infinum.jsonapix.core.common.JsonApiXMissingArgumentException("personel"),
       )
