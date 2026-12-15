@@ -74,10 +74,8 @@ internal object JsonXModelExtensionsSpecBuilder {
             JsonApiConstants.Imports.FLAT_MAP_SAFE,
         )
 
-        val relationshipWrappers = classInfo.modelProperties.filter { it.isRelationshipWrapper }
-
         // Reaches the related model of a Relationship<T> property when building `included`.
-        if (relationshipWrappers.isNotEmpty()) {
+        if (classInfo.modelProperties.any { it.isRelationshipWrapper }) {
             fileSpec.addImport(
                 JsonApiConstants.Packages.CORE_RESOURCES,
                 JsonApiConstants.Imports.RELATIONSHIP_VALUE,
@@ -128,7 +126,9 @@ internal object JsonXModelExtensionsSpecBuilder {
         fileSpec.addFunction(SerializeListFunSpecBuilder.build(originalClass))
 
         fileSpec.addFunction(CopyModelFunSpecBuilder.build(originalClass, classInfo.modelProperties))
-        relationshipWrappers.forEach { fileSpec.addFunction(LinkRelationshipFunSpecBuilder.build(originalClass, it)) }
+        classInfo.relationships
+            .filter { it.property.isRelationshipWrapper }
+            .forEach { fileSpec.addFunction(LinkRelationshipFunSpecBuilder.build(originalClass, it)) }
 
         return fileSpec.build()
     }

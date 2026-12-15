@@ -3,6 +3,7 @@ package com.infinum.jsonapix.processor.specs.jsonxextensions
 import com.infinum.jsonapix.core.common.JsonApiConstants
 import com.infinum.jsonapix.core.resources.Errors
 import com.infinum.jsonapix.processor.extensions.isRelationshipWrapper
+import com.infinum.jsonapix.processor.models.RelationshipProperty
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.CopyModelFunSpecBuilder
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.DeserializeFunSpecBuilder
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.DeserializeListFunSpecBuilder
@@ -51,11 +52,15 @@ internal class JsonXExtensionsSpecBuilder {
      *
      * The nullable relationship shape gets no link helper: it has no state to point anywhere.
      */
-    fun addModelHelpers(className: ClassName, allProperties: List<PropertySpec>) {
+    fun addModelHelpers(
+        className: ClassName,
+        allProperties: List<PropertySpec>,
+        relationships: List<RelationshipProperty>,
+    ) {
         modelHelperFunSpecs.add(CopyModelFunSpecBuilder.build(className, allProperties))
 
-        allProperties
-            .filter { it.isRelationshipWrapper }
+        relationships
+            .filter { it.property.isRelationshipWrapper }
             .forEach { modelHelperFunSpecs.add(LinkRelationshipFunSpecBuilder.build(className, it)) }
     }
 
@@ -88,6 +93,7 @@ internal class JsonXExtensionsSpecBuilder {
             includedListStatement = includedListStatement,
             // This builder keeps its model helpers in modelHelperFunSpecs instead.
             modelProperties = emptyList(),
+            relationships = emptyList(),
         )
     }
 

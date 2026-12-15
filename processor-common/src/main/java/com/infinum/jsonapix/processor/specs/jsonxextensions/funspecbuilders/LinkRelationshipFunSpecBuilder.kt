@@ -3,10 +3,9 @@ package com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders
 import com.infinum.jsonapix.core.common.JsonApiConstants
 import com.infinum.jsonapix.core.resources.Relationship
 import com.infinum.jsonapix.core.resources.ResourceIdentifier
-import com.infinum.jsonapix.processor.extensions.relationshipType
+import com.infinum.jsonapix.processor.models.RelationshipProperty
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FunSpec
-import com.squareup.kotlinpoet.PropertySpec
 
 /**
  * Builds the per property helper that points a `Relationship<T>` at a resource by id:
@@ -23,7 +22,8 @@ internal object LinkRelationshipFunSpecBuilder {
 
     private const val ID_PARAMETER = "id"
 
-    fun build(className: ClassName, property: PropertySpec): FunSpec {
+    fun build(className: ClassName, relationship: RelationshipProperty): FunSpec {
+        val property = relationship.property
         val name = property.name.replaceFirstChar { it.uppercaseChar() }
 
         return FunSpec.builder("link$name")
@@ -36,12 +36,12 @@ internal object LinkRelationshipFunSpecBuilder {
             .addParameter(ID_PARAMETER, String::class)
             .returns(className)
             .addStatement(
-                "return %N(%N = %T.Linked(%T(%L, %N)))",
+                "return %N(%N = %T.Linked(%T(%S, %N)))",
                 JsonApiConstants.Members.COPY_MODEL,
                 property.name,
                 Relationship::class,
                 ResourceIdentifier::class,
-                property.relationshipType(),
+                relationship.type,
                 ID_PARAMETER,
             )
             .build()

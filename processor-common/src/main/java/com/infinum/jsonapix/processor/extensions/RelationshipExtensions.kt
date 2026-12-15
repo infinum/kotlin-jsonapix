@@ -1,13 +1,10 @@
 package com.infinum.jsonapix.processor.extensions
 
-import com.infinum.jsonapix.annotations.HasMany
-import com.infinum.jsonapix.annotations.HasOne
 import com.infinum.jsonapix.core.resources.Relationship
 import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.asClassName
-import com.squareup.kotlinpoet.asTypeName
 
 private val relationshipClassName = Relationship::class.asClassName()
 
@@ -36,15 +33,3 @@ internal val PropertySpec.isRelationshipWrapper: Boolean
  */
 internal val PropertySpec.hasNullableMember: Boolean
     get() = type.isNullable || isRelationshipWrapper
-
-/**
- * The JSON:API type this relationship points at, as the `@HasOne` or `@HasMany` annotation spells
- * it. The value is already a quoted string literal, ready to drop into generated code.
- */
-internal fun PropertySpec.relationshipType(): String =
-    annotations.first { annotation ->
-        annotation.typeName == HasOne::class.asTypeName() ||
-            annotation.typeName == HasMany::class.asTypeName()
-    }.members.first { member ->
-        member.toString().trim().startsWith("type")
-    }.toString().split("=")[1].trim()
