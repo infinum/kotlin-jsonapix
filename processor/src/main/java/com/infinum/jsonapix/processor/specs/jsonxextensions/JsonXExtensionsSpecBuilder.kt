@@ -86,6 +86,8 @@ internal class JsonXExtensionsSpecBuilder {
             relationshipsObjectClassName = relationshipsObject,
             includedStatement = includedStatement,
             includedListStatement = includedListStatement,
+            // This builder keeps its model helpers in modelHelperFunSpecs instead.
+            modelProperties = emptyList(),
         )
     }
 
