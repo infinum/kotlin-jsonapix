@@ -1,6 +1,9 @@
 package com.infinum.jsonapix.processor.specs.jsonxextensions
 
 import com.infinum.jsonapix.core.common.JsonApiConstants
+import com.infinum.jsonapix.processor.extensions.isRelationshipWrapper
+import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.CopyModelFunSpecBuilder
+import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.LinkRelationshipFunSpecBuilder
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.ListItemResourceObjectFunSpecBuilder
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.OriginalDataResourceObjectFunSpecBuilder
 import com.infinum.jsonapix.processor.specs.jsonxextensions.funspecbuilders.ResourceObjectFunSpecBuilder
@@ -22,6 +25,8 @@ import com.squareup.kotlinpoet.FileSpec
  * - List.toJsonApiXList()
  * - Model.toJsonApiXString(...)
  * - List.toJsonApiXString(...)
+ * - Model.copyModel(...)
+ * - Model.link<Relationship>(id), for each `Relationship<T>` property
  */
 @SuppressWarnings("SpreadOperator", "LongMethod")
 internal object JsonXModelExtensionsSpecBuilder {
@@ -69,6 +74,14 @@ internal object JsonXModelExtensionsSpecBuilder {
             JsonApiConstants.Imports.FLAT_MAP_SAFE,
         )
 
+        // Reaches the related model of a Relationship<T> property when building `included`.
+        if (classInfo.modelProperties.any { it.isRelationshipWrapper }) {
+            fileSpec.addImport(
+                JsonApiConstants.Packages.CORE_RESOURCES,
+                JsonApiConstants.Imports.RELATIONSHIP_VALUE,
+            )
+        }
+
         fileSpec.addFunction(
             OriginalDataResourceObjectFunSpecBuilder.build(
                 originalClass,
@@ -111,6 +124,11 @@ internal object JsonXModelExtensionsSpecBuilder {
         )
         fileSpec.addFunction(SerializeFunSpecBuilder.build(originalClass, classInfo.isNullable))
         fileSpec.addFunction(SerializeListFunSpecBuilder.build(originalClass))
+
+        fileSpec.addFunction(CopyModelFunSpecBuilder.build(originalClass, classInfo.modelProperties))
+        classInfo.relationships
+            .filter { it.property.isRelationshipWrapper }
+            .forEach { fileSpec.addFunction(LinkRelationshipFunSpecBuilder.build(originalClass, it)) }
 
         return fileSpec.build()
     }

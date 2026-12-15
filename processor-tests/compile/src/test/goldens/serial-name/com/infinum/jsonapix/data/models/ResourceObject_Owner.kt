@@ -40,7 +40,7 @@ public class ResourceObject_Owner(
       },
       pets = relationships?.let { safeRelationships ->
         included?.filter {
-          safeRelationships.pets.data.contains(ResourceIdentifier(it.type, it.id))
+          safeRelationships.pets.data?.contains(ResourceIdentifier(it.type, it.id)) == true
         }?.map { it.original(included) }.takeIf { it?.isNotEmpty() == true } as kotlin.collections.List<com.infinum.jsonapix.`data`.models.Pet>
       } ?: throw com.infinum.jsonapix.core.common.JsonApiXMissingArgumentException("pets"),
       )
