@@ -22,6 +22,7 @@ import com.infinum.jsonapix.data.models.PersonItem
 import com.infinum.jsonapix.data.models.PersonList
 import com.infinum.jsonapix.data.models.PersonModel
 import com.infinum.jsonapix.data.models.PersonRootMeta
+import com.infinum.jsonapix.data.models.PersonalError
 import com.infinum.jsonapix.data.models.Registration
 import com.infinum.jsonapix.data.models.RegistrationModel
 import com.infinum.jsonapix.data.models.Shelter
@@ -30,21 +31,23 @@ import com.infinum.jsonapix.linkDog
 import com.infinum.jsonapix.linkMyFavoriteDog
 import com.infinum.jsonapix.linkResidentDog
 import com.infinum.jsonapix.retrofit.JsonXConverterFactory
+import com.infinum.jsonapix.retrofit.JsonXHttpException
 import com.infinum.jsonapix.retrofit.JsonXMediaTypes
 import com.infinum.jsonapix.retrofit.JsonXRequestBodyConverter
 import com.infinum.jsonapix.retrofit.JsonXResponseBodyConverter
-import java.io.InputStreamReader
 import java.nio.charset.Charset
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import retrofit2.Retrofit
 
 /**
@@ -57,7 +60,7 @@ internal class RetrofitIntegrationTest {
     private lateinit var factory: TypeAdapterFactory
     private lateinit var converterFactory: JsonXConverterFactory
 
-    @BeforeEach
+    @BeforeTest
     fun setup() {
         factory = TypeAdapterFactory()
         converterFactory = JsonXConverterFactory(adapterFactory = factory)
@@ -303,7 +306,7 @@ internal class RetrofitIntegrationTest {
         assertNotNull(adapter)
 
         val converter = JsonXResponseBodyConverter(typeAdapter = adapter!!)
-        val json = getFileAsString(filename = "person_one_and_many_rel.json")
+        val json = Fixtures.PERSON_ONE_AND_MANY_REL
 
         val responseBody = json.toResponseBody("application/json".toMediaTypeOrNull())
 
@@ -335,7 +338,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = model).asString()
 
-        assertEquals(getFileAsString(filename = "person_request_body_with_relationships.json"), content)
+        assertEquals(Fixtures.PERSON_REQUEST_BODY_WITH_RELATIONSHIPS, content)
     }
 
     @Test
@@ -355,7 +358,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = model).asString()
 
-        assertEquals(getFileAsString(filename = "person_request_body_no_relationships.json"), content)
+        assertEquals(Fixtures.PERSON_REQUEST_BODY_NO_RELATIONSHIPS, content)
     }
 
     @Test
@@ -375,7 +378,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = model).asString()
 
-        assertEquals(getFileAsString(filename = "person_request_body_with_root_meta.json"), content)
+        assertEquals(Fixtures.PERSON_REQUEST_BODY_WITH_ROOT_META, content)
     }
 
     @Test
@@ -395,7 +398,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = personList).asString()
 
-        assertEquals(getFileAsString(filename = "person_list_request_body.json"), content)
+        assertEquals(Fixtures.PERSON_LIST_REQUEST_BODY, content)
     }
 
     @Test
@@ -462,7 +465,7 @@ internal class RetrofitIntegrationTest {
         assertNotNull(adapter)
 
         val converter = JsonXResponseBodyConverter(typeAdapter = adapter!!)
-        val json = getFileAsString(filename = "person_with_root_meta.json")
+        val json = Fixtures.PERSON_WITH_ROOT_META
 
         val responseBody = json.toResponseBody("application/json".toMediaTypeOrNull())
 
@@ -606,13 +609,41 @@ internal class RetrofitIntegrationTest {
     }
 
     @Test
+    fun `given JsonXHttpException when created with errors should store them correctly`() {
+        val errors = listOf(
+            PersonalError(desc = "Error 1"),
+            PersonalError(desc = "Error 2"),
+        )
+        val exception = JsonXHttpException<PersonalError>(response = null, errors = errors)
+
+        assertNotNull(exception.errors)
+        assertEquals(2, exception.errors?.size)
+        assertEquals("Error 1", exception.errors?.get(0)?.desc)
+        assertEquals("Error 2", exception.errors?.get(1)?.desc)
+        assertNull(exception.response)
+    }
+
+    @Test
+    fun `given a converter when receiving invalid ResponseBody should handle gracefully`() {
+        val adapter = factory.getAdapter<PersonModel>()
+        assertNotNull(adapter)
+
+        val converter = JsonXResponseBodyConverter(typeAdapter = adapter!!)
+        val responseBody = "invalid json {{{{".toResponseBody("application/json".toMediaTypeOrNull())
+
+        assertFailsWith<Exception> {
+            converter.convert(value = responseBody)
+        }
+    }
+
+    @Test
     fun `given a Relationship Unset when converting should leave the relationship member out`() {
         val converter = ownerRequestConverter()
         val owner = Owner(name = "Ana").apply { setId(id = "5") }
 
         val content = converter.convert(value = OwnerModel(data = owner)).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_unset.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_UNSET, content)
     }
 
     @Test
@@ -622,7 +653,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = OwnerModel(data = owner)).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_clear.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_CLEAR, content)
     }
 
     @Test
@@ -633,7 +664,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = OwnerModel(data = owner)).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_to_resource.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_TO_RESOURCE, content)
     }
 
     @Test
@@ -643,7 +674,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = OwnerModel(data = owner)).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_linked_resource.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_LINKED_RESOURCE, content)
     }
 
     @Test
@@ -742,7 +773,7 @@ internal class RetrofitIntegrationTest {
         val read = ownerResponseConverter().convert(value = json.toResponseBody())
         val content = ownerRequestConverter().convert(value = OwnerModel(data = read!!.data)).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_linked_resource.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_LINKED_RESOURCE, content)
     }
 
     @Test
@@ -759,7 +790,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = list).asString()
 
-        assertEquals(getFileAsString(filename = "owner_list_request_body_mixed_states.json"), content)
+        assertEquals(Fixtures.OWNER_LIST_REQUEST_BODY_MIXED_STATES, content)
     }
 
     @Test
@@ -771,7 +802,7 @@ internal class RetrofitIntegrationTest {
 
         // A Relationship<T>? property spells "leave this alone" twice, as null and as Unset.
         // Both read that way rather than failing to compile.
-        assertEquals(getFileAsString(filename = "shelter_request_body_null_property.json"), content)
+        assertEquals(Fixtures.SHELTER_REQUEST_BODY_NULL_PROPERTY, content)
     }
 
     @Test
@@ -781,7 +812,7 @@ internal class RetrofitIntegrationTest {
 
         val content = converter.convert(value = ShelterModel(data = shelter)).asString()
 
-        assertEquals(getFileAsString(filename = "shelter_request_body_clear.json"), content)
+        assertEquals(Fixtures.SHELTER_REQUEST_BODY_CLEAR, content)
     }
 
     @Test
@@ -793,7 +824,7 @@ internal class RetrofitIntegrationTest {
 
         // The asserted id also pins that the helper carries type and id over, which neither a
         // constructor call nor copy does on its own.
-        assertEquals(getFileAsString(filename = "kennel_request_body_linked_resource.json"), content)
+        assertEquals(Fixtures.KENNEL_REQUEST_BODY_LINKED_RESOURCE, content)
     }
 
     @Test
@@ -811,7 +842,7 @@ internal class RetrofitIntegrationTest {
         // The two shapes have to disagree here: a null legacy property cannot say anything, while
         // Unlink has to survive the filter that drops the legacy one.
         assertEquals(
-            getFileAsString(filename = "breeder_request_body_legacy_null_wrapper_unlinked.json"),
+            Fixtures.BREEDER_REQUEST_BODY_LEGACY_NULL_WRAPPER_UNLINKED,
             content,
         )
     }
@@ -827,7 +858,7 @@ internal class RetrofitIntegrationTest {
 
         // The helper takes a parameter called id, and the model declares a property of that name.
         // Reading the carried over properties through `this` is what keeps the two apart.
-        assertEquals(getFileAsString(filename = "registration_request_body_linked.json"), content)
+        assertEquals(Fixtures.REGISTRATION_REQUEST_BODY_LINKED, content)
     }
 
     @Test
@@ -860,7 +891,7 @@ internal class RetrofitIntegrationTest {
 
         val document = adapter.convertToString(OwnerModel(data = owner))
 
-        assertEquals(getFileAsString(filename = "owner_document_included_resource.json"), document)
+        assertEquals(Fixtures.OWNER_DOCUMENT_INCLUDED_RESOURCE, document)
     }
 
     @Test
@@ -874,7 +905,7 @@ internal class RetrofitIntegrationTest {
         val document = adapter.convertToString(OwnerModel(data = owner))
 
         // This is what separates Linked from Included: linkage goes out, the resource does not.
-        assertEquals(getFileAsString(filename = "owner_document_linked_without_included.json"), document)
+        assertEquals(Fixtures.OWNER_DOCUMENT_LINKED_WITHOUT_INCLUDED, document)
     }
 
     @Test
@@ -888,7 +919,7 @@ internal class RetrofitIntegrationTest {
 
         // copy() would send "id":"0" here, because type and id are private fields on JsonApiModel
         // rather than constructor parameters, and toResourceObject falls back to id() ?: "0".
-        assertEquals(getFileAsString(filename = "owner_request_body_clear.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_CLEAR, content)
     }
 
     @Test
@@ -901,7 +932,7 @@ internal class RetrofitIntegrationTest {
             value = OwnerModel(data = owner.copyModel(myFavoriteDog = Relationship.Included(dog))),
         ).asString()
 
-        assertEquals(getFileAsString(filename = "owner_request_body_to_resource.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_TO_RESOURCE, content)
     }
 
     @Test
@@ -912,7 +943,7 @@ internal class RetrofitIntegrationTest {
         val content = converter.convert(value = OwnerModel(data = owner.copyModel(name = "Bo"))).asString()
 
         // The identity is lost by copy() for any change, not only a relationship one.
-        assertEquals(getFileAsString(filename = "owner_request_body_attribute_changed.json"), content)
+        assertEquals(Fixtures.OWNER_REQUEST_BODY_ATTRIBUTE_CHANGED, content)
     }
 
     @Test
@@ -925,7 +956,7 @@ internal class RetrofitIntegrationTest {
         ).asString()
 
         // Kennel has no copy() at all, so copyModel is the only way to reach Unlink on it.
-        assertEquals(getFileAsString(filename = "kennel_request_body_unlinked.json"), content)
+        assertEquals(Fixtures.KENNEL_REQUEST_BODY_UNLINKED, content)
     }
 
     private fun ownerRequestConverter(): JsonXRequestBodyConverter<OwnerModel> =
@@ -941,11 +972,5 @@ internal class RetrofitIntegrationTest {
         val buffer = okio.Buffer()
         requireNotNull(this) { "Request body should not be null" }.writeTo(buffer)
         return buffer.readString(charset)
-    }
-
-    private fun getFileAsString(filename: String): String {
-        val fileStream = javaClass.classLoader?.getResourceAsStream(filename)
-        val fileReader: InputStreamReader? = fileStream?.reader()
-        return fileReader?.readText() ?: ""
     }
 }
