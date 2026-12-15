@@ -6,5 +6,13 @@
   "reviewers": [
     "thisAAY",
     "DrakslerT"
+  ],
+  "packageRules": [
+    {
+      "description": "The CI detekt job runs detekt 1.23.x, which rejects JVM targets above 22. Move it past JDK 21 together with the detekt 2.0 upgrade.",
+      "matchDepNames": ["java-jdk"],
+      "matchFileNames": [".github/workflows/CI.yml"],
+      "allowedVersions": "<22"
+    }
   ]
 }

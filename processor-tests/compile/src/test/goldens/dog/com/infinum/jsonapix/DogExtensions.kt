@@ -23,6 +23,7 @@ import com.infinum.jsonapix.core.resources.Meta
 import com.infinum.jsonapix.core.resources.ResourceObject
 import com.infinum.jsonapix.core.shared.flatMapSafe
 import com.infinum.jsonapix.core.shared.mapSafe
+import kotlin.Int
 import kotlin.String
 import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
@@ -78,3 +79,10 @@ public fun DogList.toJsonApiXString(
   val jsonString = format.encodeToString(PolymorphicSerializer(JsonApiXList::class), jsonX)
   return discriminator.extract(Json.parseToJsonElement(jsonString)).toString()
 }
+
+/**
+ * Returns a copy of this Dog carrying the same JSON:API `type` and `id`.
+ *
+ * Prefer this over `copy`, which drops both and makes the copy serialize as resource `0`.
+ */
+public fun Dog.copyModel(age: Int = this.age, name: String = this.name): Dog = Dog(age = age, name = name).also { it.setType(this.type()); it.setId(this.id()) }
