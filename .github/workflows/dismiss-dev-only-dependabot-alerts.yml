@@ -18,5 +18,10 @@ jobs:
     with:
       dry-run: ${{ inputs.dry-run || false }}
       client-id: ${{ vars.DEPENDABOT_DISMISSER_BOT_APP_ID }}
+      # `:sample` is the demo app. It is not published to Maven Central (no
+      # maven-publish block), so nothing it pulls in can reach a consumer.
+      # Occurrences there are dropped before the verdict.
+      non-production-modules: |
+        :sample
     secrets:
       app-private-key: ${{ secrets.DEPENDABOT_DISMISSER_BOT_PRIVATE_KEY }}
